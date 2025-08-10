@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { seedDatabase } from '@/lib/seed';
+import logger from '../../../lib/logger';
 
 export async function GET() {
   try {
@@ -12,12 +13,12 @@ export async function GET() {
     }
 
     await seedDatabase();
-    
+    logger.info('Database seeded successfully');
     return NextResponse.json({
       message: 'Database seeded successfully',
     });
   } catch (error) {
-    console.error('Seeding error:', error);
+    logger.error('Failed to seed database', { error: error.message });
     return NextResponse.json(
       { error: 'Failed to seed database', details: error.message },
       { status: 500 }

@@ -1,4 +1,11 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+const { config } = require('dotenv');
+const { resolve } = require('path');
+
+// Load environment variables from .env files
+config({ path: resolve(process.cwd(), '.env.local') });
+config({ path: resolve(process.cwd(), '.env') });
+
 const express = require('express');
 const next = require('next');
 const compression = require('compression');

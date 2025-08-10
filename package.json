@@ -9,11 +9,8 @@
     "build": "next build",
     "start": "NODE_ENV=production node server.js",
     "start:next": "next start",
-    "start:pm2": "pm2 start ecosystem.config.js",
     "lint": "next lint",
-    "logs": "pm2 logs mvcommerce",
-    "logs:error": "pm2 logs mvcommerce --err",
-    "monitor": "pm2 monit",
+    "seed": "node scripts/seed.js",
     "health": "curl -f http://localhost:3000/health || exit 1"
   },
   "dependencies": {
@@ -23,6 +20,7 @@
     "clsx": "^2.1.1",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
     "express": "^5.1.0",
     "express-rate-limit": "^8.0.1",
     "express-slow-down": "^3.0.0",

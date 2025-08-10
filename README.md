@@ -1,8 +1,8 @@
 # MVCommerce - E-commerce MVP Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-15.4.6-black)](https://nextjs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-6.0+-green)](https://mongodb.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-8.0+-green)](https://mongodb.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-22+-green)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.1.0-black)](https://expressjs.com/)
 
 > 🚀 **Production-Ready E-commerce MVP** - A complete e-commerce platform built with Next.js 15, MongoDB, and Express.js, featuring Cash on Delivery (COD) payment to minimize complexity while providing core functionality for local/regional markets.
@@ -55,7 +55,7 @@
 
 ```bash
 src/
-├── app/                    # Next.js App Router
+├── app/                   # Next.js App Router
 │   ├── (auth)/            # Authentication pages
 │   │   ├── login/         # Login page
 │   │   └── sign-up/       # Registration page
@@ -77,26 +77,26 @@ src/
 │   ├── orders/            # Order history
 │   └── layout.tsx         # Root layout
 ├── components/            # Reusable components
-│   ├── ui/               # Base UI components
-│   ├── layout/           # Navigation, footer
-│   ├── product/          # Product-related components
-│   ├── cart/             # Cart components
-│   └── admin/            # Admin components
-├── lib/                  # Utilities and configuration
-│   ├── models/           # Mongoose models
-│   ├── contexts/         # React contexts
-│   ├── auth.js           # NextAuth configuration
-│   ├── db.js             # Database connection
-│   ├── logger.js         # Winston logging setup
-│   └── validation.js     # Zod schemas
-└── middleware.js         # Next.js middleware
+│   ├── ui/                # Base UI components
+│   ├── layout/            # Navigation, footer
+│   ├── product/           # Product-related components
+│   ├── cart/              # Cart components
+│   └── admin/             # Admin components
+├── lib/                   # Utilities and configuration
+│   ├── models/            # Mongoose models
+│   ├── contexts/          # React contexts
+│   ├── auth.js            # NextAuth configuration
+│   ├── db.js              # Database connection
+│   ├── logger.js          # Winston logging setup
+│   └── validation.js      # Zod schemas
+└── middleware.js          # Next.js middleware
 ```
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ installed
+- Node.js 22+ installed
 - MongoDB database (local or Atlas)
 - Git for version control
 
@@ -105,7 +105,7 @@ src/
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/yourusername/mvcommerce.git
+   git clone https://github.com/jaamaalxyz/mvcommerce.git
    cd mvcommerce
    ```
 
@@ -186,18 +186,18 @@ After seeding the database:
 # Development
 npm run dev              # Start Express + Next.js dev server
 npm run dev:clean        # Start with minimal logging
-npm run dev:next         # Start Next.js only (legacy)
+npm run dev:next         # Start Next.js dev server
 
 # Production
 npm run build            # Build for production
 npm run start            # Start production server
-npm run start:pm2        # Start with PM2 process manager
 
 # Utilities
 npm run lint             # Run ESLint
 npm run health           # Check application health
-npm run logs             # View PM2 logs
-npm run monitor          # Monitor PM2 processes
+
+# Seed Database
+npm run seed             # Seed the database
 ```
 
 ### Database Models
@@ -278,8 +278,8 @@ npm run monitor          # Monitor PM2 processes
    # Update system
    sudo apt update && sudo apt upgrade -y
 
-   # Install Node.js 18+
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+   # Install Node.js 22+
+   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
    sudo apt-get install -y nodejs
 
    # Install PM2 and Nginx
@@ -291,7 +291,7 @@ npm run monitor          # Monitor PM2 processes
 
    ```bash
    # Clone repository
-   git clone https://github.com/yourusername/mvcommerce.git
+   git clone https://github.com/jaamaalxyz/mvcommerce.git
    cd mvcommerce
 
    # Install and build
