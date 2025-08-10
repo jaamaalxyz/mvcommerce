@@ -69,40 +69,4 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
-  try {
-    await connectDB();
-    
-    const body = await request.json();
-    const { name, description, price, category, inventory, status } = body;
-
-    // Basic validation
-    if (!name || !description || !price || !category) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
-    }
-
-    const product = new Product({
-      name,
-      description,
-      price: parseFloat(price),
-      category,
-      inventory: inventory || { stock: 0, lowStockThreshold: 5 },
-      status: status || 'active'
-    });
-
-    await product.save();
-    await product.populate('category', 'name slug');
-
-    return NextResponse.json(product, { status: 201 });
-
-  } catch (error) {
-    console.error('Error creating product:', error);
-    return NextResponse.json(
-      { error: 'Failed to create product' },
-      { status: 500 }
-    );
-  }
-}
+// Product creation is handled by /api/admin/products/ endpoint

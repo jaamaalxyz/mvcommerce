@@ -37,6 +37,11 @@ export async function POST(request) {
     for (const guestItem of guestCartItems) {
       const { productId, quantity } = guestItem;
       
+      // Skip if no valid productId or quantity
+      if (!productId || !quantity || quantity <= 0) {
+        continue;
+      }
+
       // Verify product exists and is active
       const product = await Product.findById(productId);
       if (!product || product.status !== 'active') {
@@ -66,6 +71,33 @@ export async function POST(request) {
         }
       }
     }
+
+    // Remove any potential duplicates that might exist
+    const uniqueItems = [];
+    const productIds = new Set();
+    
+    for (const item of userCart.items) {
+      const productId = item.product.toString();
+      if (!productIds.has(productId)) {
+        productIds.add(productId);
+        uniqueItems.push(item);
+      } else {
+        // If duplicate found, merge with existing item
+        const existingItem = uniqueItems.find(
+          uniqueItem => uniqueItem.product.toString() === productId
+        );
+        if (existingItem) {
+          // We need to get the product info for stock validation
+          const productForStock = await Product.findById(productId);
+          existingItem.quantity = Math.min(
+            existingItem.quantity + item.quantity,
+            productForStock?.inventory?.stock || 999999
+          );
+        }
+      }
+    }
+    
+    userCart.items = uniqueItems;
 
     userCart.updatedAt = new Date();
     await userCart.save();

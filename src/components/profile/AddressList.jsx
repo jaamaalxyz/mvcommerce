@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -23,7 +22,7 @@ const AddressList = () => {
   const fetchAddresses = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/profile');
+      const response = await fetch('/api/user/profile');
       if (response.ok) {
         const data = await response.json();
         setAddresses(data.addresses || []);
@@ -39,9 +38,12 @@ const AddressList = () => {
   const handleDelete = async (addressId) => {
     if (window.confirm('Are you sure you want to delete this address?')) {
       try {
-        const response = await fetch(`/api/profile/addresses/${addressId}`, {
-          method: 'DELETE',
-        });
+        const response = await fetch(
+          `/api/user/profile/addresses/${addressId}`,
+          {
+            method: 'DELETE',
+          }
+        );
 
         if (response.ok) {
           fetchAddresses(); // Refresh the list
@@ -71,15 +73,24 @@ const AddressList = () => {
         </Link>
       </CardHeader>
       <CardContent>
-        {error && <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">{error}</div>}
+        {error && (
+          <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">
+            {error}
+          </div>
+        )}
         <div className="space-y-4">
           {addresses.length > 0 ? (
-            addresses.map(address => (
-              <div key={address._id} className="border p-4 rounded-md flex justify-between items-start">
+            addresses.map((address) => (
+              <div
+                key={address._id}
+                className="border p-4 rounded-md flex justify-between items-start"
+              >
                 <div>
                   <p className="font-semibold">{address.label}</p>
                   <p>{address.street}</p>
-                  <p>{address.city}, {address.state} {address.zipCode}</p>
+                  <p>
+                    {address.city}, {address.state} {address.zipCode}
+                  </p>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Link href={`/profile/addresses/${address._id}`}>
@@ -87,7 +98,11 @@ const AddressList = () => {
                       <Edit className="w-4 h-4" />
                     </Button>
                   </Link>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(address._id)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(address._id)}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>

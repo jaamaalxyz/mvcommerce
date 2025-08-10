@@ -2,11 +2,12 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import User from '@/lib/models/User';
-import { auth } from '@/lib/auth-config';
+import { auth } from '@/lib/auth';
 
 // GET a single address
 export async function GET(request, { params }) {
   try {
+    const resolvedParams = await params;
     await connectDB();
     const session = await auth();
 
@@ -15,7 +16,7 @@ export async function GET(request, { params }) {
     }
 
     const user = await User.findById(session.user.id);
-    const address = user.addresses.id(params.id);
+    const address = user.addresses.id(resolvedParams.id);
 
     if (!address) {
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });
@@ -31,6 +32,7 @@ export async function GET(request, { params }) {
 // PUT (update) an address
 export async function PUT(request, { params }) {
   try {
+    const resolvedParams = await params;
     await connectDB();
     const session = await auth();
 
@@ -40,7 +42,7 @@ export async function PUT(request, { params }) {
 
     const body = await request.json();
     const user = await User.findById(session.user.id);
-    const address = user.addresses.id(params.id);
+    const address = user.addresses.id(resolvedParams.id);
 
     if (!address) {
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });
@@ -64,6 +66,7 @@ export async function PUT(request, { params }) {
 // DELETE an address
 export async function DELETE(request, { params }) {
   try {
+    const resolvedParams = await params;
     await connectDB();
     const session = await auth();
 
@@ -72,7 +75,7 @@ export async function DELETE(request, { params }) {
     }
 
     const user = await User.findById(session.user.id);
-    const address = user.addresses.id(params.id);
+    const address = user.addresses.id(resolvedParams.id);
 
     if (!address) {
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });

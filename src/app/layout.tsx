@@ -3,8 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SessionProvider } from 'next-auth/react';
 import { auth } from '@/lib/auth';
 import { CartProvider } from '@/lib/contexts/CartContext';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
+import ClientLayoutWrapper from '@/components/layout/ClientLayoutWrapper';
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,15 +31,13 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
       >
         <SessionProvider session={session}>
           <CartProvider>
-            <Navbar />
-            <main className="flex-grow">
+            <ClientLayoutWrapper>
               {children}
-            </main>
-            <Footer />
+            </ClientLayoutWrapper>
           </CartProvider>
         </SessionProvider>
       </body>

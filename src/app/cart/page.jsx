@@ -138,9 +138,9 @@ export default function CartPage() {
                 </Button>
               </div>
 
-              {items.map((item) => (
+              {items.map((item, index) => (
                 <CartItem
-                  key={session?.user ? item.product._id : item.productId}
+                  key={session?.user ? `${item.product._id}-${index}` : `${item.productId}-${index}`}
                   item={item}
                 />
               ))}

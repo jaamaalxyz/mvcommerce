@@ -1,15 +1,18 @@
-
-import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import Order from '@/lib/models/Order';
-import Cart from '@/lib/models/Cart';
 import Product from '@/lib/models/Product';
-import { auth } from '@/lib/auth-config';
+import { auth } from '@/lib/auth';
+import { NextResponse } from 'next/server';
+import Cart from '@/lib/models/Cart';
+import logger from '@/lib/logger';
 
 export async function POST(request) {
+  let session = null;
+  let cart = null;
+  
   try {
     await connectDB();
-    const session = await auth();
+    session = await auth();
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -17,7 +20,7 @@ export async function POST(request) {
 
     const { shippingAddress } = await request.json();
 
-    const cart = await Cart.findOne({ userId: session.user.id }).populate(
+    cart = await Cart.findOne({ userId: session.user.id }).populate(
       'items.product'
     );
 
@@ -56,7 +59,11 @@ export async function POST(request) {
 
     return NextResponse.json(newOrder, { status: 201 });
   } catch (error) {
-    console.error('Error creating order:', error);
+    logger.logError(error, {
+      context: 'order_creation',
+      userId: session?.user?.id,
+      cartId: cart?._id
+    });
     return NextResponse.json(
       { error: 'Internal Server Error' },
       { status: 500 }

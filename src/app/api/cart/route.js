@@ -34,13 +34,33 @@ export async function GET() {
       await cart.save();
     }
 
-    // Filter out any items with deleted/inactive products
+    // Filter out any items with deleted/inactive products and remove duplicates
     const validItems = cart.items.filter(item => 
       item.product && item.product.status === 'active'
     );
 
-    if (validItems.length !== cart.items.length) {
-      cart.items = validItems;
+    // Remove duplicates by consolidating quantities
+    const uniqueItems = [];
+    const productIds = new Set();
+    
+    for (const item of validItems) {
+      const productId = item.product._id.toString();
+      if (!productIds.has(productId)) {
+        productIds.add(productId);
+        uniqueItems.push(item);
+      } else {
+        // If duplicate found, merge with existing item
+        const existingItem = uniqueItems.find(
+          uniqueItem => uniqueItem.product._id.toString() === productId
+        );
+        if (existingItem) {
+          existingItem.quantity += item.quantity;
+        }
+      }
+    }
+
+    if (validItems.length !== cart.items.length || uniqueItems.length !== validItems.length) {
+      cart.items = uniqueItems;
       await cart.save();
     }
 

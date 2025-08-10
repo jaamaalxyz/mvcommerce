@@ -73,7 +73,11 @@ const Navbar = () => {
                     <span className="text-sm text-gray-700">
                       Hello, {session.user.name}
                     </span>
-                    <Link href="/profile">
+                    <Link
+                      href={
+                        session?.user?.role === 'admin' ? '/admin' : '/profile'
+                      }
+                    >
                       <User className="h-6 w-6 text-gray-600 hover:text-gray-900" />
                     </Link>
                     <Button variant="outline" size="sm" onClick={handleSignOut}>

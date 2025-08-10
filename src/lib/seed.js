@@ -3,6 +3,7 @@ import { connectDB } from './db.js';
 import User from './models/User.js';
 import Category from './models/Category.js';
 import Product from './models/Product.js';
+import Order from './models/Order.js';
 
 export async function seedDatabase() {
   try {
@@ -160,12 +161,148 @@ export async function seedDatabase() {
       },
     ];
 
+    const createdProducts = {};
     for (const productData of products) {
-      const existingProduct = await Product.findOne({ name: productData.name });
+      let existingProduct = await Product.findOne({ name: productData.name });
       if (!existingProduct) {
         const product = new Product(productData);
-        await product.save();
+        existingProduct = await product.save();
         console.log(`Product '${productData.name}' created`);
+      }
+      createdProducts[productData.name] = existingProduct;
+    }
+
+    // Seed Sample Orders for testing
+    const customer = await User.findOne({ email: 'customer@test.com' });
+    if (customer) {
+      const existingOrders = await Order.find({ customer: customer._id });
+      
+      if (existingOrders.length === 0) {
+        const sampleOrders = [
+          {
+            customer: customer._id,
+            items: [
+              {
+                product: createdProducts['Wireless Bluetooth Headphones']._id,
+                quantity: 1,
+                price: 99.99,
+                subtotal: 99.99,
+              },
+              {
+                product: createdProducts['Cotton T-Shirt - Classic Fit']._id,
+                quantity: 2,
+                price: 24.99,
+                subtotal: 49.98,
+              },
+            ],
+            shippingAddress: {
+              name: 'John Doe',
+              phone: '+1987654321',
+              street: '123 Main Street',
+              city: 'Anytown',
+              state: 'NY',
+              zipCode: '12345',
+            },
+            orderTotal: 149.97,
+            paymentMethod: 'cod',
+            paymentStatus: 'paid',
+            status: 'delivered',
+            notes: 'Customer requested early morning delivery',
+            deliveryDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+          },
+          {
+            customer: customer._id,
+            items: [
+              {
+                product: createdProducts['Smart LED Light Bulb']._id,
+                quantity: 3,
+                price: 19.99,
+                subtotal: 59.97,
+              },
+              {
+                product: createdProducts['Yoga Mat - Premium Quality']._id,
+                quantity: 1,
+                price: 34.99,
+                subtotal: 34.99,
+              },
+            ],
+            shippingAddress: {
+              name: 'John Doe',
+              phone: '+1987654321',
+              street: '123 Main Street',
+              city: 'Anytown',
+              state: 'NY',
+              zipCode: '12345',
+            },
+            orderTotal: 94.96,
+            paymentMethod: 'cod',
+            paymentStatus: 'pending',
+            status: 'out_for_delivery',
+            notes: 'Customer will be home after 3 PM',
+            deliveryDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000), // Tomorrow
+          },
+          {
+            customer: customer._id,
+            items: [
+              {
+                product: createdProducts['The Art of Programming']._id,
+                quantity: 1,
+                price: 39.99,
+                subtotal: 39.99,
+              },
+              {
+                product: createdProducts['Coffee Table Book - Photography']._id,
+                quantity: 1,
+                price: 49.99,
+                subtotal: 49.99,
+              },
+            ],
+            shippingAddress: {
+              name: 'John Doe',
+              phone: '+1987654321',
+              street: '123 Main Street',
+              city: 'Anytown',
+              state: 'NY',
+              zipCode: '12345',
+            },
+            orderTotal: 89.98,
+            paymentMethod: 'cod',
+            paymentStatus: 'pending',
+            status: 'confirmed',
+            notes: 'Books for customer collection',
+          },
+          {
+            customer: customer._id,
+            items: [
+              {
+                product: createdProducts['Moisturizing Face Cream']._id,
+                quantity: 2,
+                price: 29.99,
+                subtotal: 59.98,
+              },
+            ],
+            shippingAddress: {
+              name: 'John Doe',
+              phone: '+1987654321',
+              street: '123 Main Street',
+              city: 'Anytown',
+              state: 'NY',
+              zipCode: '12345',
+            },
+            orderTotal: 59.98,
+            paymentMethod: 'cod',
+            paymentStatus: 'pending',
+            status: 'pending',
+          },
+        ];
+
+        for (const orderData of sampleOrders) {
+          const order = new Order(orderData);
+          await order.save();
+          console.log(`Sample order ${order.orderNumber} created`);
+        }
+      } else {
+        console.log('Sample orders already exist');
       }
     }
 

@@ -22,7 +22,7 @@ const OrderDetailPage = () => {
   const fetchOrderDetails = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`/api/orders/${id}`);
+      const response = await fetch(`/api/user/orders/${id}`);
       if (response.ok) {
         const data = await response.json();
         setOrder(data);
@@ -75,9 +75,9 @@ const OrderDetailPage = () => {
           </div>
           <div>
             <h3 className="font-semibold">Order Items</h3>
-            {order.items.map((item) => (
+            {order.items.map((item, index) => (
               <div
-                key={item.product._id}
+                key={`${item.product._id}-${index}`}
                 className="flex justify-between items-center py-2"
               >
                 <span>
@@ -92,9 +92,29 @@ const OrderDetailPage = () => {
             <span>Total</span>
             <span>${order.orderTotal.toFixed(2)}</span>
           </div>
-          <div>
-            <h3 className="font-semibold">Status</h3>
-            <p>{order.status}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h3 className="font-semibold">Order Status</h3>
+              <p className="capitalize">{order.status?.replace('_', ' ')}</p>
+            </div>
+            <div>
+              <h3 className="font-semibold">Payment Status</h3>
+              <p
+                className={`capitalize font-medium ${
+                  order.paymentStatus === 'paid'
+                    ? 'text-green-600'
+                    : order.paymentStatus === 'failed'
+                    ? 'text-red-600'
+                    : 'text-orange-600'
+                }`}
+              >
+                {order.paymentStatus === 'paid'
+                  ? 'Paid'
+                  : order.paymentStatus === 'failed'
+                  ? 'Failed'
+                  : 'Payment Pending'}
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>

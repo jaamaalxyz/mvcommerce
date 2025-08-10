@@ -114,9 +114,10 @@ function ProductsLoading() {
 
 // Main Server Component
 export default async function ProductsPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
   // Server-side data fetching
   const [{ products, pagination }, categories] = await Promise.all([
-    getProducts(searchParams),
+    getProducts(resolvedSearchParams),
     getCategories(),
   ]);
 

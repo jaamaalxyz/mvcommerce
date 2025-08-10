@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { useCart } from '@/lib/contexts/CartContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 
 const CheckoutPage = () => {
   const { data: session, status } = useSession();
+  const { items, itemCount, subtotal, clearCart: clearCartContext, refreshCart } = useCart();
   const [cart, setCart] = useState(null);
   const [shippingAddress, setShippingAddress] = useState({
     name: '',
@@ -34,6 +36,40 @@ const CheckoutPage = () => {
       const response = await fetch('/api/cart');
       if (response.ok) {
         const data = await response.json();
+
+        // Client-side deduplication as safety measure
+        if (data.cart && data.cart.items) {
+          const uniqueItems = [];
+          const productIds = new Set();
+
+          for (const item of data.cart.items) {
+            const productId = item.product._id;
+            if (!productIds.has(productId)) {
+              productIds.add(productId);
+              uniqueItems.push(item);
+            } else {
+              // If duplicate found, merge with existing item
+              const existingItem = uniqueItems.find(
+                (uniqueItem) => uniqueItem.product._id === productId
+              );
+              if (existingItem) {
+                existingItem.quantity += item.quantity;
+              }
+            }
+          }
+
+          data.cart.items = uniqueItems;
+
+          // Recalculate totals after deduplication
+          data.cart.itemCount = uniqueItems.reduce(
+            (total, item) => total + item.quantity,
+            0
+          );
+          data.cart.subtotal = uniqueItems.reduce((total, item) => {
+            return total + item.product.price * item.quantity;
+          }, 0);
+        }
+
         setCart(data.cart);
       } else {
         setError('Failed to fetch cart.');
@@ -45,7 +81,7 @@ const CheckoutPage = () => {
 
   const fetchProfile = async () => {
     try {
-      const response = await fetch('/api/profile');
+      const response = await fetch('/api/user/profile');
       if (response.ok) {
         const data = await response.json();
         if (data.addresses && data.addresses.length > 0) {
@@ -91,6 +127,10 @@ const CheckoutPage = () => {
 
       if (response.ok) {
         const order = await response.json();
+        // Refresh the cart context to reflect the server-side cart clearing
+        console.log('Order placed successfully, refreshing cart...');
+        await refreshCart();
+        console.log('Cart refreshed, navigating to order page...');
         router.push(`/orders/${order._id}?success=true`);
       } else {
         const data = await response.json();
@@ -243,9 +283,9 @@ const CheckoutPage = () => {
             </CardHeader>
             <CardContent>
               {cart && cart.items && cart.items.length > 0 ? (
-                cart.items.map((item) => (
+                cart.items.map((item, index) => (
                   <div
-                    key={item.product._id}
+                    key={`${item.product._id}-${index}`}
                     className="flex justify-between items-center py-2"
                   >
                     <span>

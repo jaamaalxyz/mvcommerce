@@ -170,12 +170,18 @@ export function CartProvider({ children }) {
         
         // If there are guest cart items, merge them
         if (guestCart.items.length > 0) {
+          // Transform guest cart items to match expected API format
+          const transformedGuestItems = guestCart.items.map(item => ({
+            productId: item.productId,
+            quantity: item.quantity
+          }));
+          
           const mergeResponse = await fetch('/api/cart/merge', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ guestCartItems: guestCart.items }),
+            body: JSON.stringify({ guestCartItems: transformedGuestItems }),
           });
           
           if (mergeResponse.ok) {
@@ -503,6 +509,16 @@ export function CartProvider({ children }) {
     dispatch({ type: CART_ACTIONS.SET_ERROR, payload: null });
   };
 
+  const refreshCart = async () => {
+    if (status === 'loading') return;
+
+    if (status === 'authenticated' && session?.user) {
+      await handleUserLogin();
+    } else {
+      loadGuestCart();
+    }
+  };
+
   const value = {
     // State
     ...state,
@@ -513,6 +529,7 @@ export function CartProvider({ children }) {
     removeFromCart,
     clearCart,
     clearError,
+    refreshCart,
   };
 
   return (

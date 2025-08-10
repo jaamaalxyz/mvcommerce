@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -26,7 +25,7 @@ const ProfileForm = () => {
 
   const fetchProfile = async () => {
     try {
-      const response = await fetch('/api/profile');
+      const response = await fetch('/api/user/profile');
       if (response.ok) {
         const data = await response.json();
         setFormData({
@@ -54,7 +53,7 @@ const ProfileForm = () => {
     setSuccess('');
 
     try {
-      const response = await fetch('/api/profile', {
+      const response = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -89,11 +88,22 @@ const ProfileForm = () => {
         <CardTitle>Account Information</CardTitle>
       </CardHeader>
       <CardContent>
-        {error && <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">{error}</div>}
-        {success && <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">{success}</div>}
+        {error && (
+          <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="bg-gray-100 text-gray-900 p-3 rounded border border-gray-200 mb-4">
+            {success}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700"
+            >
               Name
             </label>
             <Input
@@ -106,7 +116,10 @@ const ProfileForm = () => {
             />
           </div>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700"
+            >
               Email
             </label>
             <Input
@@ -119,7 +132,10 @@ const ProfileForm = () => {
             />
           </div>
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="phone"
+              className="block text-sm font-medium text-gray-700"
+            >
               Phone
             </label>
             <Input
