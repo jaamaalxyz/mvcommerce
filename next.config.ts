@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  experimental: {
+    browserDebugInfoInTerminal: process.env.NODE_ENV === 'development',
+  },
   // Image optimization for AWS CloudFront
   images: {
     remotePatterns: [
@@ -15,12 +19,12 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
-  
+
   // Production optimization for AWS
   output: 'standalone',
   poweredByHeader: false,
   compress: true,
-  
+
   // Security headers for production
   async headers() {
     if (process.env.NODE_ENV === 'production') {

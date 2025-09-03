@@ -59,17 +59,15 @@ const Hero = () => {
 
       {/* Hero Image */}
       <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-        <div className="h-56 w-full bg-gray-200 sm:h-72 md:h-96 lg:w-full lg:h-full flex items-center justify-center">
-          <div className="text-center text-gray-400">
-            <div className="text-4xl mb-2">📦</div>
-            <Image
-              src="https://images.unsplash.com/photo-1507248853396-d0022bede9c6"
-              alt={`Photo by Clark Young on Unsplash`}
-              fill
-              sizes="(min-width: 640px) 32rem, 20rem"
-              className="rounded-md"
-            />
-          </div>
+        <div className="h-56 w-full bg-gray-200 sm:h-72 md:h-96 lg:w-full lg:h-full relative">
+          <Image
+            src="https://images.unsplash.com/photo-1507248853396-d0022bede9c6"
+            alt={`Photo by Clark Young on Unsplash`}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </div>

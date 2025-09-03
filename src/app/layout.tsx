@@ -26,7 +26,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch (error) {
+    console.warn('Session authentication failed:', error instanceof Error ? error.message : 'Unknown error');
+  }
 
   return (
     <html lang="en">

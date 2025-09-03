@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 7
+    },
+    "auditLog": "/Users/jaamaalxyz/training/mvcommerce/logs/.cc9ad6c67b5cd6216d9ec3de3b3258b1b76090fe-audit.json",
+    "files": [
+        {
+            "date": 1756866042671,
+            "name": "/Users/jaamaalxyz/training/mvcommerce/logs/http-2025-09-03.log",
+            "hash": "1c711774e3d513e0b76980aa1e14f9501be98212a9afa0d10b6710953bd28cdc"
+        }
+    ],
+    "hashType": "sha256"
+}

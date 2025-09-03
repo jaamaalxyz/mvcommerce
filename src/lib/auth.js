@@ -1,14 +1,14 @@
 import NextAuth from 'next-auth';
-import CredentialsProvider from 'next-auth/providers/credentials';
+import Credentials from 'next-auth/providers/credentials';
 import { connectDB } from './db';
 import User from './models/User';
 import bcrypt from 'bcryptjs';
 import { userLoginSchema } from './validation';
 import logger from './logger.js';
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuthConfig = {
   providers: [
-    CredentialsProvider({
+    Credentials({
       name: 'credentials',
       credentials: {
         email: { label: 'Email', type: 'email' },
@@ -20,7 +20,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const validatedFields = userLoginSchema.safeParse(credentials);
           if (!validatedFields.success) {
             logger.warn('Invalid login attempt with malformed credentials', {
-              errors: validatedFields.error.issues
+              errors: validatedFields.error.issues,
             });
             return null;
           }
@@ -28,8 +28,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const { email, password } = validatedFields.data;
 
           await connectDB();
-          const user = await User.findOne({ 
-            email: email.toLowerCase().trim() 
+          const user = await User.findOne({
+            email: email.toLowerCase().trim(),
           }).select('+password'); // Explicitly select password field
 
           if (!user) {
@@ -39,16 +39,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           const isValidPassword = await bcrypt.compare(password, user.password);
           if (!isValidPassword) {
-            logger.warn('Invalid password attempt', { 
+            logger.warn('Invalid password attempt', {
               email,
-              userId: user._id.toString()
+              userId: user._id.toString(),
             });
             return null;
           }
 
           // Log successful login
           logger.logAuth('login_success', user, {
-            loginMethod: 'credentials'
+            loginMethod: 'credentials',
           });
 
           return {
@@ -61,7 +61,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         } catch (error) {
           logger.logError(error, {
             context: 'user_authentication',
-            email: credentials?.email
+            email: credentials?.email,
           });
           return null;
         }
@@ -90,7 +90,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async redirect({ url, baseUrl }) {
       // Allows relative callback URLs
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      if (url.startsWith('/')) return `${baseUrl}${url}`;
       // Allows callback URLs on the same origin
       else if (new URL(url).origin === baseUrl) return url;
       return baseUrl;
@@ -101,16 +101,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!user?.email) {
         logger.error('Sign-in attempt without email', {
           account: account?.provider,
-          userId: user?.id
+          userId: user?.id,
+          profile,
         });
         return false;
       }
-      
+
       logger.logAuth('sign_in_callback', user, {
         provider: account?.provider,
-        accountId: account?.id
+        accountId: account?.id,
       });
-      
+
       return true;
     },
   },
@@ -123,9 +124,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     maxAge: 30 * 24 * 60 * 60, // 30 days
     updateAge: 24 * 60 * 60, // 24 hours
   },
-  jwt: {
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
   secret: process.env.NEXTAUTH_SECRET,
-  debug: process.env.NODE_ENV === 'development',
-});
+  debug: false,
+  trustHost: true,
+};
+
+export const { handlers, auth, signIn, signOut } = NextAuth(nextAuthConfig);
